@@ -191,15 +191,16 @@ export default function Race({ best, onBest, onExit }) {
       </div>
 
       {/* ───── کنترل لمسی ───── */}
+      {/* چیدمان LTR است: گروه اول سمت چپ صفحه (گاز/ترمز/نیترو) و گروه دوم سمت راست (فرمان) */}
       <div className="touch-controls">
         <div className="touch-group touch-left">
-          <TouchPad engineRef={engineRef} name="left" label="◀" />
-          <TouchPad engineRef={engineRef} name="right" label="▶" />
-        </div>
-        <div className="touch-group touch-right">
           <TouchPad engineRef={engineRef} name="down" label="⏹" className="pad-brake" />
           <TouchPad engineRef={engineRef} name="nitro" label="⚡" className="pad-nitro" />
           <TouchPad engineRef={engineRef} name="up" label="▲" className="pad-gas" />
+        </div>
+        <div className="touch-group touch-right">
+          <TouchPad engineRef={engineRef} name="left" label="◀" />
+          <TouchPad engineRef={engineRef} name="right" label="▶" />
         </div>
       </div>
 
