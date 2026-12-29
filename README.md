@@ -2,6 +2,14 @@
 
 یک بازی ماشین ساده و هیجانی به سبک Need for Speed، ساخته‌شده با **React + Vite** و رندر روی **Canvas** (جاده شبه‌سه‌بعدی، الهام‌گرفته از Out Run).
 
+## 🎮 بازی آنلاین
+
+نسخه آنلاین بازی روی GitHub Pages در دسترس است:
+
+**https://mahmoodrezanouri.github.io/need-for-react/**
+
+با هر push روی شاخه `main`، ورک‌فلو `.github/workflows/deploy.yml` به‌صورت خودکار بازی را build و روی GitHub Pages منتشر می‌کند.
+
 ## اجرا
 
 ```bash
