@@ -4002,7 +4002,7 @@ export class RacingGame {
         // آستانه حذف نزدیک بر اساس عرض واقعی بیت‌مپ تا اسپرایت‌ها غول‌آسا نشوند
         const maxK =
           sp.kind === 'post'
-            ? 0.12
+            ? 0.145
             : sp.kind === 'arch' || sp.kind === 'gantry'
             ? 0.24
             : sp.kind === 'palm'
@@ -4016,42 +4016,47 @@ export class RacingGame {
             : sp.kind === 'grandstand'
             ? 0.095
             : sp.kind === 'sign'
-            ? 0.15
+            ? 0.165
             : sp.kind === 'rock'
             ? 0.075
             : sp.kind === 'lantern'
             ? 0.085
             : 0.16;
-        if (unit < 1.2 || unit > W * maxK) continue;
+        const maxU = W * maxK;
+        if (unit < 1.2 || unit > maxU) continue;
         const sx = mx + sp.offset * mw;
         if (sx < -unit * 2.4 || sx > W + unit * 2.4) continue;
         const fg = segment.fog;
+        // محو شدن نرم هنگام نزدیک شدن به دوربین تا اسپرایت‌ها ناگهانی حذف نشوند
+        const nf =
+          unit > maxU * 0.58 ? Math.max(0, (maxU - unit) / (maxU * 0.42)) : 1;
+        const fa = fg * nf;
         // هاله‌های نور افزایشی روی صحنه
-        if (fg > 0.04 && unit > 2.4) {
+        if (fa > 0.04 && unit > 2.4) {
           if (sp.kind === 'post') {
             const lx = sx + sp.armDir * 1.05 * unit;
             const ly = my - 3.01 * unit;
-            glow(ctx, lx, my + unit * 0.12, unit * 1.5, unit * 0.46, sp.color, 0.34 * fg);
-            glow(ctx, lx, ly, unit * 0.72, unit * 0.55, sp.color, 0.55 * fg);
+            glow(ctx, lx, my + unit * 0.12, unit * 1.5, unit * 0.46, sp.color, 0.34 * fa);
+            glow(ctx, lx, ly, unit * 0.72, unit * 0.55, sp.color, 0.55 * fa);
           } else if (sp.kind === 'crystal') {
             const pulse = 0.85 + 0.15 * Math.sin(this.time * 2.2 + sx * 0.02);
-            glow(ctx, sx, my - unit * 0.35, unit * 1.25, unit * 0.95, sp.color, 0.42 * pulse * fg);
-            glow(ctx, sx, my, unit * 1.15, unit * 0.34, sp.color, 0.32 * pulse * fg);
+            glow(ctx, sx, my - unit * 0.35, unit * 1.25, unit * 0.95, sp.color, 0.42 * pulse * fa);
+            glow(ctx, sx, my, unit * 1.15, unit * 0.34, sp.color, 0.32 * pulse * fa);
           } else if (sp.kind === 'lantern') {
             const cy = my - (sp.variant ? 2.42 : 2.2) * unit;
             const pulse = 0.85 + 0.15 * Math.sin(this.time * 2.6 + sx * 0.03);
-            glow(ctx, sx, cy, unit * 0.95, unit * 0.95, sp.color, 0.55 * pulse * fg);
+            glow(ctx, sx, cy, unit * 0.95, unit * 0.95, sp.color, 0.55 * pulse * fa);
           } else if (sp.kind === 'arch') {
-            glow(ctx, sx, my - 1.74 * unit, unit * 1.75, unit * 0.7, sp.color, 0.28 * fg);
+            glow(ctx, sx, my - 1.74 * unit, unit * 1.75, unit * 0.7, sp.color, 0.28 * fa);
           } else if (sp.kind === 'gantry') {
-            glow(ctx, sx, my - 2.93 * unit, unit * 2.3, unit * 0.8, '#22d3ee', 0.26 * fg);
+            glow(ctx, sx, my - 2.93 * unit, unit * 2.3, unit * 0.8, '#22d3ee', 0.26 * fa);
           } else if (sp.kind === 'sign') {
-            glow(ctx, sx, my - 1.15 * unit, unit * 0.9, unit * 0.8, sp.color, 0.28 * fg);
+            glow(ctx, sx, my - 1.15 * unit, unit * 0.9, unit * 0.8, sp.color, 0.28 * fa);
           } else if (sp.kind === 'board') {
-            glow(ctx, sx, my - 1.72 * unit, unit * 2.4, unit * 1.3, sp.color, 0.22 * fg);
+            glow(ctx, sx, my - 1.72 * unit, unit * 2.4, unit * 1.3, sp.color, 0.22 * fa);
           }
         }
-        drawSprite(ctx, sp, sx, my, unit, segment.clip, fg);
+        drawSprite(ctx, sp, sx, my, unit, segment.clip, fa);
       }
 
       for (const p of segment.pickups) {
@@ -4168,8 +4173,9 @@ export class RacingGame {
   }
 
   renderPlayer(ctx, W, H) {
-    const w = Math.min(W * 0.265, H * 0.5);
-    const baseY = H * 0.946;
+    // کمی کوچک‌تر و پایین‌تر تا جلوتر از دوربین دیده شود و دکور کنار جاده را نپوشاند
+    const w = Math.min(W * 0.23, H * 0.46);
+    const baseY = H * 0.952;
     const speedPct = Math.min(1, this.speed / MAX_SPEED);
     const steer = this.steerVisual;
     const cx = W / 2 + steer * W * 0.022 + (Math.random() - 0.5) * this.rumble * 7;

@@ -490,6 +490,8 @@ button {
   justify-content: space-between;
   pointer-events: none;
   z-index: 5;
+  /* چیدمان چپ‌به‌راست تا فلش ◀ سمت چپ و ▶ سمت راست قرار بگیرد (نه برعکسِ حالت RTL) */
+  direction: ltr;
 }
 .touch-group {
   display: flex;
